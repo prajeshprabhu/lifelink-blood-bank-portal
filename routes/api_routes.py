@@ -9,6 +9,15 @@ from services.lifelink_service import public_profile
 api_bp = Blueprint("api", __name__, url_prefix="/api/v1")
 
 
+def public_blood_bank_details(profile):
+    return {
+        "name": profile["blood_bank_name"] if profile else "",
+        "city": profile["city"] if profile else "",
+        "latitude": profile.get("latitude") if profile else None,
+        "longitude": profile.get("longitude") if profile else None,
+    }
+
+
 def log_api(response_status):
     conn = get_connection()
     try:
@@ -64,10 +73,7 @@ def public_inventory():
     ]
     response = jsonify(
         success=True,
-        blood_bank={
-            "name": profile["blood_bank_name"] if profile else "",
-            "city": profile["city"] if profile else "",
-        },
+        blood_bank=public_blood_bank_details(profile),
         inventory=inventory,
     )
     log_api(200)
@@ -105,10 +111,7 @@ def availability():
         city=city or (profile["city"] if profile else ""),
         component_type=component or "Any",
         total_available_units=row["total_available"],
-        blood_bank={
-            "name": profile["blood_bank_name"] if profile else "",
-            "city": profile["city"] if profile else "",
-        },
+        blood_bank=public_blood_bank_details(profile),
     )
     log_api(200)
     return response

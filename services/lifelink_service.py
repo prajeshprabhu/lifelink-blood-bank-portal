@@ -7,9 +7,14 @@ def public_profile():
     try:
         cursor = conn.cursor(dictionary=True)
         cursor.execute(
-            "SELECT blood_bank_name, email, phone, address, city, state "
+            "SELECT blood_bank_name, email, phone, address, city, state, "
+            "latitude, longitude "
             "FROM blood_bank_profile ORDER BY id LIMIT 1"
         )
-        return cursor.fetchone()
+        profile = cursor.fetchone()
+        if profile:
+            profile["latitude"] = float(profile["latitude"])
+            profile["longitude"] = float(profile["longitude"])
+        return profile
     finally:
         conn.close()

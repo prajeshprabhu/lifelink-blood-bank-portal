@@ -38,16 +38,46 @@ class APIAuthenticationTests(unittest.TestCase):
     @patch("routes.api_routes.log_api")
     @patch(
         "routes.api_routes.public_profile",
-        return_value={"blood_bank_name": "Example Blood Bank"},
+        return_value={
+            "blood_bank_name": "Example Blood Bank",
+            "latitude": 13.38961958219,
+            "longitude": 74.8388677828,
+        },
     )
     def test_profile_is_public(self, public_profile, log_api):
         response = self.client.get("/api/v1/blood-bank/profile")
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(
-            response.get_json()["blood_bank"]["blood_bank_name"],
-            "Example Blood Bank",
+        blood_bank = response.get_json()["blood_bank"]
+        self.assertEqual(blood_bank["blood_bank_name"], "Example Blood Bank")
+        self.assertEqual(blood_bank["latitude"], 13.38961958219)
+        self.assertEqual(blood_bank["longitude"], 74.8388677828)
+
+    @patch("routes.api_routes.log_api")
+    @patch(
+        "routes.api_routes.public_profile",
+        return_value={
+            "blood_bank_name": "Example Blood Bank",
+            "city": "Udupi",
+            "latitude": 13.38961958219,
+            "longitude": 74.8388677828,
+        },
+    )
+    @patch(
+        "routes.api_routes.fetch_one",
+        return_value={"total_available": 4},
+    )
+    def test_availability_includes_blood_bank_coordinates(
+        self, fetch_one, public_profile, log_api
+    ):
+        response = self.client.get(
+            "/api/v1/inventory/availability?blood_group=O%2B"
         )
+
+        self.assertEqual(response.status_code, 200)
+        blood_bank = response.get_json()["blood_bank"]
+        self.assertEqual(blood_bank["latitude"], 13.38961958219)
+        self.assertEqual(blood_bank["longitude"], 74.8388677828)
 
     def test_inventory_writes_still_require_the_bearer_key(self):
         with patch("utils.decorators.Config.LIFELINK_API_SECRET", "test-secret"):

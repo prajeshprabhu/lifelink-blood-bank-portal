@@ -43,6 +43,20 @@ def initialize_schema():
                 statement = statement.strip()
                 if statement:
                     cursor.execute(statement)
+        for column, definition in (
+            ("latitude", "DECIMAL(13, 11) NOT NULL DEFAULT 13.38961958219"),
+            ("longitude", "DECIMAL(14, 11) NOT NULL DEFAULT 74.83886778280"),
+        ):
+            cursor.execute(
+                "SELECT COUNT(*) AS column_count FROM INFORMATION_SCHEMA.COLUMNS "
+                "WHERE TABLE_SCHEMA = %s AND TABLE_NAME = %s AND COLUMN_NAME = %s",
+                (database_name, "blood_bank_profile", column),
+            )
+            if cursor.fetchone()[0] == 0:
+                cursor.execute(
+                    "ALTER TABLE blood_bank_profile ADD COLUMN "
+                    f"{column} {definition}"
+                )
         conn.commit()
     except Exception:
         conn.rollback()
