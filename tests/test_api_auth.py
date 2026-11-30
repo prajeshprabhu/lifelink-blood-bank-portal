@@ -24,7 +24,11 @@ class APIAuthenticationTests(unittest.TestCase):
         )
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.get_json()["total_available_units"], 4)
+        payload = response.get_json()
+        self.assertEqual(payload["total_available_units"], 4)
+        self.assertEqual(payload["blood_bank"]["name"], "Canara Blood")
+        self.assertEqual(payload["blood_bank"]["latitude"], 12.861991680033238)
+        self.assertEqual(payload["blood_bank"]["longitude"], 74.83474731562103)
 
     @patch("routes.api_routes.log_api")
     @patch("routes.api_routes.public_profile", return_value=None)
@@ -39,9 +43,9 @@ class APIAuthenticationTests(unittest.TestCase):
     @patch(
         "routes.api_routes.public_profile",
         return_value={
-            "blood_bank_name": "Example Blood Bank",
-            "latitude": 13.38961958219,
-            "longitude": 74.8388677828,
+            "blood_bank_name": "Canara Blood",
+            "latitude": 12.861991680033238,
+            "longitude": 74.83474731562103,
         },
     )
     def test_profile_is_public(self, public_profile, log_api):
@@ -49,18 +53,18 @@ class APIAuthenticationTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 200)
         blood_bank = response.get_json()["blood_bank"]
-        self.assertEqual(blood_bank["blood_bank_name"], "Example Blood Bank")
-        self.assertEqual(blood_bank["latitude"], 13.38961958219)
-        self.assertEqual(blood_bank["longitude"], 74.8388677828)
+        self.assertEqual(blood_bank["blood_bank_name"], "Canara Blood")
+        self.assertEqual(blood_bank["latitude"], 12.861991680033238)
+        self.assertEqual(blood_bank["longitude"], 74.83474731562103)
 
     @patch("routes.api_routes.log_api")
     @patch(
         "routes.api_routes.public_profile",
         return_value={
-            "blood_bank_name": "Example Blood Bank",
+            "blood_bank_name": "Canara Blood",
             "city": "Udupi",
-            "latitude": 13.38961958219,
-            "longitude": 74.8388677828,
+            "latitude": 12.861991680033238,
+            "longitude": 74.83474731562103,
         },
     )
     @patch(
@@ -76,8 +80,44 @@ class APIAuthenticationTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 200)
         blood_bank = response.get_json()["blood_bank"]
-        self.assertEqual(blood_bank["latitude"], 13.38961958219)
-        self.assertEqual(blood_bank["longitude"], 74.8388677828)
+        self.assertEqual(blood_bank["name"], "Canara Blood")
+        self.assertEqual(blood_bank["latitude"], 12.861991680033238)
+        self.assertEqual(blood_bank["longitude"], 74.83474731562103)
+
+    @patch("routes.api_routes.log_api")
+    @patch(
+        "routes.api_routes.public_profile",
+        return_value={
+            "blood_bank_name": "Canara Blood",
+            "city": "Mangalore",
+            "latitude": 12.861991680033238,
+            "longitude": 74.83474731562103,
+        },
+    )
+    @patch("routes.api_routes.fetch_one", return_value={"total_available": 4})
+    def test_availability_returns_distance_from_selected_hospital(
+        self, fetch_one, public_profile, log_api
+    ):
+        response = self.client.get(
+            "/api/v1/inventory/availability?blood_group=O%2B"
+            "&hospital_latitude=12.871991680033238"
+            "&hospital_longitude=74.83474731562103"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        blood_bank = response.get_json()["blood_bank"]
+        self.assertEqual(blood_bank["name"], "Canara Blood")
+        self.assertEqual(blood_bank["distance_km"], 1.11)
+
+    @patch("routes.api_routes.log_api")
+    def test_availability_rejects_incomplete_hospital_coordinates(self, log_api):
+        response = self.client.get(
+            "/api/v1/inventory/availability?blood_group=O%2B"
+            "&hospital_latitude=12.86"
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("must be provided together", response.get_json()["error"])
 
     def test_inventory_writes_still_require_the_bearer_key(self):
         with patch("utils.decorators.Config.LIFELINK_API_SECRET", "test-secret"):

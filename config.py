@@ -5,6 +5,12 @@ load_dotenv(os.path.join(os.path.dirname(__file__), ".env"))
 
 
 class Config:
+    DEFAULT_BLOOD_BANK_NAME = "Canara Blood"
+    DEFAULT_BLOOD_BANK_CITY = "Mangalore"
+    DEFAULT_BLOOD_BANK_STATE = "Karnataka"
+    DEFAULT_BLOOD_BANK_LATITUDE = 12.861991680033238
+    DEFAULT_BLOOD_BANK_LONGITUDE = 74.83474731562103
+
     SECRET_KEY = os.getenv("SECRET_KEY", "development-secret")
     JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY", "development-jwt-secret")
     JWT_TOKEN_LOCATION = ["cookies"]

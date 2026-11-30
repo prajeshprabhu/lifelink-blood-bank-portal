@@ -17,7 +17,7 @@
 </section>
 <section class="card" style="margin-top:16px">
   <h2>Example Availability Request</h2>
-  <pre class="code">GET /api/v1/inventory/availability?blood_group=O%2B&amp;city=Mangaluru
+  <pre class="code">GET /api/v1/inventory/availability?blood_group=O%2B&amp;city=Mangalore&amp;hospital_latitude=12.86&amp;hospital_longitude=74.83
 No API key required</pre>
   <pre class="code">{
   "success": true,
@@ -26,13 +26,14 @@ No API key required</pre>
   "component_type": "Any",
   "total_available_units": 5,
   "blood_bank": {
-    "name": "Demo Blood Bank",
-    "city": "Mangaluru",
-    "latitude": 13.38961958219,
-    "longitude": 74.8388677828
+    "name": "Canara Blood",
+    "city": "Mangalore",
+    "latitude": 12.861991680033238,
+    "longitude": 74.83474731562103,
+    "distance_km": 0.0
   }
 }</pre>
-  <p>The blood bank profile and availability responses include numeric latitude and longitude coordinates for distance calculations.</p>
+  <p>Pass both <code>hospital_latitude</code> and <code>hospital_longitude</code> to receive <code>blood_bank.distance_km</code>, the straight-line distance from the selected hospital to Canara Blood. Coordinates must be valid latitude/longitude values.</p>
 </section>
 <section class="card" style="margin-top:16px">
   <h2>Python requests example</h2>
@@ -40,7 +41,12 @@ No API key required</pre>
 
 response = requests.get(
     "https://blood-bank.example/api/v1/inventory/availability",
-    params={"blood_group": "O+", "city": "Mangaluru"},
+    params={
+        "blood_group": "O+",
+        "city": "Mangalore",
+        "hospital_latitude": 12.86,
+        "hospital_longitude": 74.83,
+    },
     headers={"Authorization": "Bearer YOUR_API_SECRET"},
     timeout=10,
 )

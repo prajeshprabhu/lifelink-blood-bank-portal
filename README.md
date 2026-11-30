@@ -33,6 +33,7 @@ The application uses `mysql-connector-python`, which connects to TiDB through it
    python -m pip install -r requirements.txt
    python database\init_db.py
    ```
+   The initializer also migrates the portal profile to **Canara Blood** at latitude `12.861991680033238` and longitude `74.83474731562103`.
 8. Start the portal and open `http://localhost:5001/login`:
    ```powershell
    python app.py
@@ -51,14 +52,19 @@ import requests
 
 response = requests.get(
     "https://blood-bank.example/api/v1/inventory/availability",
-    params={"blood_group": "O+", "city": "Mangaluru"},
+    params={
+        "blood_group": "O+",
+        "city": "Mangalore",
+        "hospital_latitude": 12.86,
+        "hospital_longitude": 74.83,
+    },
     timeout=10,
 )
 response.raise_for_status()
 print(response.json())
 ```
 
-Read-only inventory, availability, and blood-bank profile endpoints are public. Availability checks do not deduct stock. Inventory POST/PUT operations require the `LIFELINK_API_SECRET` bearer key. Dashboard routes use a secure HTTP-only JWT cookie.
+When both hospital coordinates are provided, the availability response includes the straight-line distance in kilometers from the selected hospital to Canara Blood. Read-only inventory, availability, and blood-bank profile endpoints are public. Availability checks do not deduct stock. Inventory POST/PUT operations require the `LIFELINK_API_SECRET` bearer key. Dashboard routes use a secure HTTP-only JWT cookie.
 
 ## API tests
 

@@ -1,5 +1,8 @@
 import re
 from datetime import date, timedelta
+from math import isfinite
+
+from config import Config
 
 BLOOD_GROUPS = {"A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"}
 COMPONENT_TYPES = {"Whole Blood", "Red Blood Cells", "Platelets", "Plasma"}
@@ -83,3 +86,70 @@ def validate_inventory(payload, require_all=True):
         "expiry_date": expiry,
         "remarks": str(payload.get("remarks", "")).strip(),
     }
+
+def validate_blood_bank_profile(payload):
+    if not isinstance(payload, dict):
+        raise ValueError("Request body must be a JSON object")
+
+    required_fields = {
+        "blood_bank_name": 255,
+        "phone": 30,
+        "city": 100,
+    }
+    profile = {}
+    for field, max_length in required_fields.items():
+        value = payload.get(field)
+        label = field.replace("_", " ").capitalize()
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError(f"{label} is required")
+        value = value.strip()
+        if len(value) > max_length:
+            raise ValueError(f"{label} must be {max_length} characters or fewer")
+        profile[field] = value
+
+    if not re.fullmatch(r"\+?[0-9][0-9\- ]{5,27}[0-9]", profile["phone"]):
+        raise ValueError("Phone must be a valid phone number")
+
+    optional_fields = {
+        "email": 255,
+        "address": 255,
+        "state": 100,
+    }
+    for field, max_length in optional_fields.items():
+        value = payload.get(field, "")
+        if value is None:
+            value = ""
+        if not isinstance(value, str):
+            raise ValueError(f"{field.replace('_', ' ').capitalize()} must be text")
+        value = value.strip()
+        if len(value) > max_length:
+            label = field.replace("_", " ").capitalize()
+            raise ValueError(
+                f"{label} must be {max_length} characters or fewer"
+            )
+        profile[field] = value
+
+    if profile["email"] and not re.fullmatch(
+        r"[^@\s]+@[^@\s]+\.[^@\s]+", profile["email"]
+    ):
+        raise ValueError("Email must be a valid email address")
+
+    for field, minimum, maximum in (
+        ("latitude", -90, 90),
+        ("longitude", -180, 180),
+    ):
+        label = field.capitalize()
+        try:
+            coordinate = float(
+                payload.get(
+                    field,
+                    getattr(Config, f"DEFAULT_BLOOD_BANK_{field.upper()}"),
+                )
+            )
+        except (TypeError, ValueError):
+            raise ValueError(f"{label} must be a number")
+        if not isfinite(coordinate) or not minimum <= coordinate <= maximum:
+            raise ValueError(f"{label} must be between {minimum} and {maximum}")
+        profile[field] = coordinate
+
+    return profile

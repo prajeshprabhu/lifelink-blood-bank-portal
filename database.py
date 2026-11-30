@@ -44,8 +44,14 @@ def initialize_schema():
                 if statement:
                     cursor.execute(statement)
         for column, definition in (
-            ("latitude", "DECIMAL(13, 11) NOT NULL DEFAULT 13.38961958219"),
-            ("longitude", "DECIMAL(14, 11) NOT NULL DEFAULT 74.83886778280"),
+            (
+                "latitude",
+                "DECIMAL(18, 15) NOT NULL DEFAULT 12.861991680033238",
+            ),
+            (
+                "longitude",
+                "DECIMAL(18, 15) NOT NULL DEFAULT 74.83474731562103",
+            ),
         ):
             cursor.execute(
                 "SELECT COUNT(*) AS column_count FROM INFORMATION_SCHEMA.COLUMNS "
@@ -57,6 +63,20 @@ def initialize_schema():
                     "ALTER TABLE blood_bank_profile ADD COLUMN "
                     f"{column} {definition}"
                 )
+            else:
+                cursor.execute(
+                    "ALTER TABLE blood_bank_profile MODIFY COLUMN "
+                    f"{column} {definition}"
+                )
+        cursor.execute(
+            "UPDATE blood_bank_profile "
+            "SET blood_bank_name=%s, latitude=%s, longitude=%s",
+            (
+                Config.DEFAULT_BLOOD_BANK_NAME,
+                Config.DEFAULT_BLOOD_BANK_LATITUDE,
+                Config.DEFAULT_BLOOD_BANK_LONGITUDE,
+            ),
+        )
         conn.commit()
     except Exception:
         conn.rollback()
