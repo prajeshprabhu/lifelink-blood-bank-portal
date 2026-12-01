@@ -10,13 +10,13 @@ from routes.profile_routes import profile_bp
 
 PROFILE = {
     "blood_bank_name": "Canara Blood",
-    "phone": "+91 9876543210",
+    "phone": "+91-9672424967",
     "city": "Mangalore",
-    "email": "contact@example.com",
-    "address": "Example Road",
+    "email": "lifelinkcanara@gmail.com",
+    "address": "Bunder, Mangalore",
     "state": "Karnataka",
-    "latitude": 12.861991680033238,
-    "longitude": 74.83474731562103,
+    "latitude": 13.0688,
+    "longitude": 74.9936,
 }
 
 
@@ -51,25 +51,46 @@ class BloodBankProfileRouteTests(unittest.TestCase):
         response = self.client.get("/profile")
 
         self.assertEqual(response.status_code, 200)
+        self.assertIn(
+            b'id="blood_bank_id" type="text" value="lifelink-canara-blood-001" readonly',
+            response.data,
+        )
+        self.assertIn(
+            b'id="associated_hospital" type="text" value="" readonly',
+            response.data,
+        )
+        self.assertIn(b"lifelink-canara-blood-001", response.data)
+        self.assertIn(b'value="" readonly', response.data)
+        self.assertIn(b"Associated Hospital", response.data)
         self.assertIn(b"Contact &amp; Location", response.data)
-        self.assertNotIn(b"Identity", response.data)
+        self.assertIn(b"Identity", response.data)
+        self.assertIn(b'href="/profile"', response.data)
+        self.assertIn(b"Blood Bank Profile", response.data)
         self.assertIn(b"Canara Blood", response.data)
-        self.assertIn(b"+91 9876543210", response.data)
+        self.assertIn(b"+91-9672424967", response.data)
+        self.assertIn(b"lifelinkcanara@gmail.com", response.data)
+        self.assertIn(b"Bunder, Mangalore", response.data)
         self.assertIn(b'name="email"', response.data)
         self.assertIn(b'name="address"', response.data)
         self.assertIn(b'name="latitude"', response.data)
         self.assertIn(b'name="longitude"', response.data)
-        self.assertIn(b"12.861991680033238", response.data)
-        self.assertIn(b"74.83474731562103", response.data)
+        self.assertIn(b"13.0688", response.data)
+        self.assertIn(b"74.9936", response.data)
         self.assertIn(b'<option value="Mangalore"', response.data)
         self.assertNotIn(b'<option value="Mangaluru"', response.data)
         self.assertNotIn(b"name=\"blood_bank_id\"", response.data)
+        self.assertNotIn(b'name="associated_hospital"', response.data)
 
     @patch("routes.profile_routes.save_blood_bank_profile")
     def test_authenticated_admin_can_save_profile(self, save_profile):
         self.authenticate()
 
-        response = self.client.put("/api/dashboard/profile", json=PROFILE)
+        payload = dict(
+            PROFILE,
+            blood_bank_id="another-id",
+            associated_hospital="Some Hospital",
+        )
+        response = self.client.put("/api/dashboard/profile", json=payload)
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.get_json()["profile"], PROFILE)

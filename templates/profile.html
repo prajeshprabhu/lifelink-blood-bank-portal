@@ -4,6 +4,21 @@
 {% block heading %}Blood Bank Profile{% endblock %}
 {% block content %}
 <section class="card">
+  <h2>Identity</h2>
+  <p>Read-only BloodBridge identity for this blood bank instance.</p>
+  <div class="form-grid">
+    <div class="field">
+      <label for="blood_bank_id">Blood Bank ID</label>
+      <input id="blood_bank_id" type="text" value="{{ profile.get('blood_bank_id', '') }}" readonly style="background:#f7f8fa;color:#57606a;cursor:default">
+    </div>
+    <div class="field">
+      <label for="associated_hospital">Associated Hospital</label>
+      <input id="associated_hospital" type="text" value="{{ profile.get('associated_hospital', '') }}" readonly style="background:#f7f8fa;color:#57606a;cursor:default">
+    </div>
+  </div>
+</section>
+
+<section class="card">
   <h2>Contact &amp; Location</h2>
   <p>Update the contact information shown to people and services using your public blood bank profile.</p>
   <form id="profileForm">

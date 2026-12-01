@@ -26,9 +26,13 @@ class APIAuthenticationTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         payload = response.get_json()
         self.assertEqual(payload["total_available_units"], 4)
+        self.assertEqual(
+            payload["blood_bank"]["blood_bank_id"],
+            "lifelink-canara-blood-001",
+        )
         self.assertEqual(payload["blood_bank"]["name"], "Canara Blood")
-        self.assertEqual(payload["blood_bank"]["latitude"], 12.861991680033238)
-        self.assertEqual(payload["blood_bank"]["longitude"], 74.83474731562103)
+        self.assertEqual(payload["blood_bank"]["latitude"], 13.0688)
+        self.assertEqual(payload["blood_bank"]["longitude"], 74.9936)
 
     @patch("routes.api_routes.log_api")
     @patch("routes.api_routes.public_profile", return_value=None)
@@ -44,8 +48,8 @@ class APIAuthenticationTests(unittest.TestCase):
         "routes.api_routes.public_profile",
         return_value={
             "blood_bank_name": "Canara Blood",
-            "latitude": 12.861991680033238,
-            "longitude": 74.83474731562103,
+            "latitude": 13.0688,
+            "longitude": 74.9936,
         },
     )
     def test_profile_is_public(self, public_profile, log_api):
@@ -54,8 +58,10 @@ class APIAuthenticationTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         blood_bank = response.get_json()["blood_bank"]
         self.assertEqual(blood_bank["blood_bank_name"], "Canara Blood")
-        self.assertEqual(blood_bank["latitude"], 12.861991680033238)
-        self.assertEqual(blood_bank["longitude"], 74.83474731562103)
+        self.assertEqual(blood_bank["blood_bank_id"], "lifelink-canara-blood-001")
+        self.assertEqual(blood_bank["associated_hospital"], "")
+        self.assertEqual(blood_bank["latitude"], 13.0688)
+        self.assertEqual(blood_bank["longitude"], 74.9936)
 
     @patch("routes.api_routes.log_api")
     @patch(
@@ -63,8 +69,8 @@ class APIAuthenticationTests(unittest.TestCase):
         return_value={
             "blood_bank_name": "Canara Blood",
             "city": "Udupi",
-            "latitude": 12.861991680033238,
-            "longitude": 74.83474731562103,
+            "latitude": 13.0688,
+            "longitude": 74.9936,
         },
     )
     @patch(
@@ -81,8 +87,8 @@ class APIAuthenticationTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         blood_bank = response.get_json()["blood_bank"]
         self.assertEqual(blood_bank["name"], "Canara Blood")
-        self.assertEqual(blood_bank["latitude"], 12.861991680033238)
-        self.assertEqual(blood_bank["longitude"], 74.83474731562103)
+        self.assertEqual(blood_bank["latitude"], 13.0688)
+        self.assertEqual(blood_bank["longitude"], 74.9936)
 
     @patch("routes.api_routes.log_api")
     @patch(
@@ -90,8 +96,8 @@ class APIAuthenticationTests(unittest.TestCase):
         return_value={
             "blood_bank_name": "Canara Blood",
             "city": "Mangalore",
-            "latitude": 12.861991680033238,
-            "longitude": 74.83474731562103,
+            "latitude": 13.0688,
+            "longitude": 74.9936,
         },
     )
     @patch("routes.api_routes.fetch_one", return_value={"total_available": 4})
@@ -100,8 +106,8 @@ class APIAuthenticationTests(unittest.TestCase):
     ):
         response = self.client.get(
             "/api/v1/inventory/availability?blood_group=O%2B"
-            "&hospital_latitude=12.871991680033238"
-            "&hospital_longitude=74.83474731562103"
+            "&hospital_latitude=13.0788"
+            "&hospital_longitude=74.9936"
         )
 
         self.assertEqual(response.status_code, 200)

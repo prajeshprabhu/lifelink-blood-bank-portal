@@ -5,11 +5,16 @@ load_dotenv(os.path.join(os.path.dirname(__file__), ".env"))
 
 
 class Config:
+    DEFAULT_BLOOD_BANK_ID = "lifelink-canara-blood-001"
+    DEFAULT_ASSOCIATED_HOSPITAL = ""
     DEFAULT_BLOOD_BANK_NAME = "Canara Blood"
+    DEFAULT_BLOOD_BANK_EMAIL = "lifelinkcanara@gmail.com"
+    DEFAULT_BLOOD_BANK_PHONE = "+91-9672424967"
+    DEFAULT_BLOOD_BANK_ADDRESS = "Bunder, Mangalore"
     DEFAULT_BLOOD_BANK_CITY = "Mangalore"
     DEFAULT_BLOOD_BANK_STATE = "Karnataka"
-    DEFAULT_BLOOD_BANK_LATITUDE = 12.861991680033238
-    DEFAULT_BLOOD_BANK_LONGITUDE = 74.83474731562103
+    DEFAULT_BLOOD_BANK_LATITUDE = 13.0688
+    DEFAULT_BLOOD_BANK_LONGITUDE = 74.9936
 
     SECRET_KEY = os.getenv("SECRET_KEY", "development-secret")
     JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY", "development-jwt-secret")

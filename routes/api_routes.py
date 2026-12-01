@@ -13,6 +13,7 @@ api_bp = Blueprint("api", __name__, url_prefix="/api/v1")
 
 def public_blood_bank_details(profile, hospital_coordinates=None):
     blood_bank = {
+        "blood_bank_id": Config.DEFAULT_BLOOD_BANK_ID,
         "name": (profile.get("blood_bank_name") if profile else None)
         or Config.DEFAULT_BLOOD_BANK_NAME,
         "city": (profile.get("city") if profile else None)
@@ -211,4 +212,6 @@ def profile():
     log_api(200)
     if not profile:
         return jsonify(success=False, error="Blood bank profile not configured"), 404
+    profile["blood_bank_id"] = Config.DEFAULT_BLOOD_BANK_ID
+    profile["associated_hospital"] = Config.DEFAULT_ASSOCIATED_HOSPITAL
     return jsonify(success=True, blood_bank=profile)

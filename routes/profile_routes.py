@@ -12,10 +12,12 @@ profile_bp = Blueprint("profile", __name__)
 @jwt_required_dashboard
 def profile_page():
     profile = {
+        "blood_bank_id": Config.DEFAULT_BLOOD_BANK_ID,
+        "associated_hospital": Config.DEFAULT_ASSOCIATED_HOSPITAL,
         "blood_bank_name": Config.DEFAULT_BLOOD_BANK_NAME,
-        "phone": "",
-        "email": "",
-        "address": "",
+        "phone": Config.DEFAULT_BLOOD_BANK_PHONE,
+        "email": Config.DEFAULT_BLOOD_BANK_EMAIL,
+        "address": Config.DEFAULT_BLOOD_BANK_ADDRESS,
         "city": Config.DEFAULT_BLOOD_BANK_CITY,
         "state": Config.DEFAULT_BLOOD_BANK_STATE,
         "latitude": Config.DEFAULT_BLOOD_BANK_LATITUDE,

@@ -46,11 +46,11 @@ def initialize_schema():
         for column, definition in (
             (
                 "latitude",
-                "DECIMAL(18, 15) NOT NULL DEFAULT 12.861991680033238",
+                "DECIMAL(18, 15) NOT NULL DEFAULT 13.0688",
             ),
             (
                 "longitude",
-                "DECIMAL(18, 15) NOT NULL DEFAULT 74.83474731562103",
+                "DECIMAL(18, 15) NOT NULL DEFAULT 74.9936",
             ),
         ):
             cursor.execute(
@@ -68,15 +68,38 @@ def initialize_schema():
                     "ALTER TABLE blood_bank_profile MODIFY COLUMN "
                     f"{column} {definition}"
                 )
-        cursor.execute(
-            "UPDATE blood_bank_profile "
-            "SET blood_bank_name=%s, latitude=%s, longitude=%s",
-            (
-                Config.DEFAULT_BLOOD_BANK_NAME,
-                Config.DEFAULT_BLOOD_BANK_LATITUDE,
-                Config.DEFAULT_BLOOD_BANK_LONGITUDE,
-            ),
+        profile_values = (
+            Config.DEFAULT_BLOOD_BANK_NAME,
+            Config.DEFAULT_BLOOD_BANK_EMAIL,
+            Config.DEFAULT_BLOOD_BANK_PHONE,
+            Config.DEFAULT_BLOOD_BANK_ADDRESS,
+            Config.DEFAULT_BLOOD_BANK_CITY,
+            Config.DEFAULT_BLOOD_BANK_STATE,
+            Config.DEFAULT_BLOOD_BANK_LATITUDE,
+            Config.DEFAULT_BLOOD_BANK_LONGITUDE,
         )
+        cursor.execute("SELECT id FROM blood_bank_profile ORDER BY id LIMIT 1")
+        existing_profile = cursor.fetchone()
+        if existing_profile:
+            cursor.execute(
+                """
+                UPDATE blood_bank_profile
+                SET blood_bank_name=%s, email=%s, phone=%s, address=%s,
+                    city=%s, state=%s, latitude=%s, longitude=%s
+                WHERE id=%s
+                """,
+                profile_values + (existing_profile[0],),
+            )
+        else:
+            cursor.execute(
+                """
+                INSERT INTO blood_bank_profile
+                    (blood_bank_name, email, phone, address, city, state,
+                     latitude, longitude)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                """,
+                profile_values,
+            )
         conn.commit()
     except Exception:
         conn.rollback()

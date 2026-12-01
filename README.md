@@ -33,7 +33,7 @@ The application uses `mysql-connector-python`, which connects to TiDB through it
    python -m pip install -r requirements.txt
    python database\init_db.py
    ```
-   The initializer also migrates the portal profile to **Canara Blood** at latitude `12.861991680033238` and longitude `74.83474731562103`.
+   The initializer creates or updates the portal profile as **Canara Blood** with the configured contact details and coordinates `13.0688, 74.9936`.
 8. Start the portal and open `http://localhost:5001/login`:
    ```powershell
    python app.py
